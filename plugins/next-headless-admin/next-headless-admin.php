@@ -1,9 +1,11 @@
 <?php
 /**
- * Plugin Name: Headless Admin Menu
+ * Plugin Name: Next Headless Admin
  * Description: Semplifica la sidebar di WordPress per usare WooCommerce come backend/headless CMS.
- * Version: 1.2.0
- * Author: Los 7 Secretos
+ * Version: 2.0.0
+ * Author: AlkyePaul
+ * License: MIT
+ * Text Domain: next-headless-admin
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -27,31 +29,31 @@ if ( ! defined( 'ABSPATH' ) ) {
  * i propri script non cambiano.
  */
 
-add_action( 'admin_menu', 'l7s_headless_admin_menu', 999 );
+add_action( 'admin_menu', 'next_headless_admin_menu', 999 );
 // Dopo Next Tours (1000), che aggiunge le sue voci al menu Prenotazioni.
-add_action( 'admin_menu', 'l7s_headless_admin_menu_finalize', 9999 );
-add_filter( 'next_tours_admin_menu_parent', 'l7s_ham_bookings_parent' );
-add_filter( 'custom_menu_order', 'l7s_ham_custom_menu_order' );
-add_filter( 'menu_order', 'l7s_ham_menu_order', 9999 );
-add_filter( 'parent_file', 'l7s_ham_parent_file', 999 );
-add_filter( 'submenu_file', 'l7s_ham_submenu_file', 999 );
-add_action( 'admin_head', 'l7s_ham_admin_css' );
+add_action( 'admin_menu', 'next_headless_admin_menu_finalize', 9999 );
+add_filter( 'next_tours_admin_menu_parent', 'next_ham_bookings_parent' );
+add_filter( 'custom_menu_order', 'next_ham_custom_menu_order' );
+add_filter( 'menu_order', 'next_ham_menu_order', 9999 );
+add_filter( 'parent_file', 'next_ham_parent_file', 999 );
+add_filter( 'submenu_file', 'next_ham_submenu_file', 999 );
+add_action( 'admin_head', 'next_ham_admin_css' );
 // La Bacheca è nascosta: dopo il login (e aprendo /wp-admin/) si atterra sugli Ordini.
-add_filter( 'login_redirect', 'l7s_ham_login_redirect', 20, 3 );
-add_action( 'load-index.php', 'l7s_ham_dashboard_redirect' );
+add_filter( 'login_redirect', 'next_ham_login_redirect', 20, 3 );
+add_action( 'load-index.php', 'next_ham_dashboard_redirect' );
 
 /**
  * Il menu riorganizzato vale solo per gli amministratori; gli altri ruoli
  * (es. shop manager) vedono il menu standard di WooCommerce.
  */
-function l7s_ham_applies() {
+function next_ham_applies() {
     return current_user_can( 'manage_options' );
 }
 
 /**
  * Valori calcolati durante admin_menu e riusati dai filtri successivi.
  */
-function l7s_ham_state( $key, $value = null ) {
+function next_ham_state( $key, $value = null ) {
     static $state = array();
     if ( null !== $value ) {
         $state[ $key ] = $value;
@@ -62,9 +64,9 @@ function l7s_ham_state( $key, $value = null ) {
 /**
  * Menu dei plugin SiteGround da raggruppare: slug del menu originale => etichetta.
  */
-function l7s_ham_siteground_plugins() {
+function next_ham_siteground_plugins() {
     return apply_filters(
-        'l7s_headless_siteground_menus',
+        'next_headless_siteground_menus',
         array(
             'sg-cachepress' => 'Speed Optimizer',
             'sg-security'   => 'Security Optimizer',
@@ -76,7 +78,7 @@ function l7s_ham_siteground_plugins() {
 /**
  * Lista ordini WooCommerce: schermata HPOS se attiva, altrimenti quella classica.
  */
-function l7s_ham_orders_url() {
+function next_ham_orders_url() {
     $hpos = class_exists( '\Automattic\WooCommerce\Utilities\OrderUtil' )
         && \Automattic\WooCommerce\Utilities\OrderUtil::custom_orders_table_usage_is_enabled();
     return $hpos ? 'admin.php?page=wc-orders' : 'edit.php?post_type=shop_order';
@@ -85,7 +87,7 @@ function l7s_ham_orders_url() {
 /**
  * Ordini filtrati sullo stato "Richiesta di prenotazione" (Next Tours), '' se il plugin non è attivo.
  */
-function l7s_ham_bookings_url() {
+function next_ham_bookings_url() {
     if ( class_exists( 'Next_Tours_Admin_Orders' ) && method_exists( 'Next_Tours_Admin_Orders', 'requests_url' ) ) {
         return Next_Tours_Admin_Orders::requests_url();
     }
@@ -96,25 +98,25 @@ function l7s_ham_bookings_url() {
  * Next Tours aggiunge le sue voci (Richieste di prenotazione, Prenotazioni tour,
  * Impostazioni tour, Email prenotazioni) sotto il nostro menu Prenotazioni.
  */
-function l7s_ham_bookings_parent( $parent ) {
-    if ( ! l7s_ham_applies() ) {
+function next_ham_bookings_parent( $parent ) {
+    if ( ! next_ham_applies() ) {
         return 'woocommerce';
     }
-    $bookings = l7s_ham_state( 'bookings' );
+    $bookings = next_ham_state( 'bookings' );
     return $bookings ? $bookings : 'woocommerce';
 }
 
 /**
  * URL admin di una voce di menu: le pagine dei plugin diventano admin.php?page=…
  */
-function l7s_ham_page_url( $slug ) {
+function next_ham_page_url( $slug ) {
     return ( false !== strpos( $slug, '.php' ) ) ? $slug : 'admin.php?page=' . $slug;
 }
 
 /**
  * Indice in $menu della voce con lo slug dato, null se assente.
  */
-function l7s_ham_menu_key( $slug ) {
+function next_ham_menu_key( $slug ) {
     global $menu;
     foreach ( (array) $menu as $key => $item ) {
         if ( isset( $item[2] ) && $item[2] === $slug ) {
@@ -127,7 +129,7 @@ function l7s_ham_menu_key( $slug ) {
 /**
  * Slug della prima voce di primo livello che inizia con uno dei prefissi dati.
  */
-function l7s_ham_find_menu( $prefixes ) {
+function next_ham_find_menu( $prefixes ) {
     global $menu;
     foreach ( (array) $menu as $item ) {
         if ( ! isset( $item[2] ) ) {
@@ -145,9 +147,9 @@ function l7s_ham_find_menu( $prefixes ) {
 /**
  * Rinomina una voce di primo livello mantenendo eventuali badge (<span …>) dopo il testo.
  */
-function l7s_ham_rename_menu( $slug, $title ) {
+function next_ham_rename_menu( $slug, $title ) {
     global $menu;
-    $key = l7s_ham_menu_key( $slug );
+    $key = next_ham_menu_key( $slug );
     if ( null === $key ) {
         return;
     }
@@ -159,9 +161,9 @@ function l7s_ham_rename_menu( $slug, $title ) {
 /**
  * Aggiunge il contatore (stile "awaiting-mod" di WordPress) a una voce di primo livello.
  */
-function l7s_ham_append_bubble( $slug, $count ) {
+function next_ham_append_bubble( $slug, $count ) {
     global $menu;
-    $key = l7s_ham_menu_key( $slug );
+    $key = next_ham_menu_key( $slug );
     if ( null === $key || $count < 1 ) {
         return;
     }
@@ -171,8 +173,8 @@ function l7s_ham_append_bubble( $slug, $count ) {
 /**
  * Riorganizza il menu admin per un uso headless/backend.
  */
-function l7s_headless_admin_menu() {
-    if ( ! l7s_ham_applies() ) {
+function next_headless_admin_menu() {
+    if ( ! next_ham_applies() ) {
         return;
     }
 
@@ -181,29 +183,29 @@ function l7s_headless_admin_menu() {
      */
 
     // Catalogo = menu Prodotti di WooCommerce (tutti i prodotti, aggiungi, categorie, tag, attributi, recensioni).
-    l7s_ham_rename_menu( 'edit.php?post_type=product', 'Catalogo' );
+    next_ham_rename_menu( 'edit.php?post_type=product', 'Catalogo' );
 
     // Pagamenti = voce "Payments" di WooCommerce (o di WooPayments, se collegato); se manca la creiamo.
-    $payments = l7s_ham_find_menu( array( 'admin.php?page=wc-settings&tab=checkout', 'wc-admin&path=/payments/' ) );
+    $payments = next_ham_find_menu( array( 'admin.php?page=wc-settings&tab=checkout', 'wc-admin&path=/payments/' ) );
     if ( null === $payments ) {
         $payments = 'admin.php?page=wc-settings&tab=checkout';
         add_menu_page( 'Pagamenti', 'Pagamenti', 'manage_woocommerce', $payments, '', 'dashicons-money-alt', 4 );
     } else {
-        l7s_ham_rename_menu( $payments, 'Pagamenti' );
+        next_ham_rename_menu( $payments, 'Pagamenti' );
     }
-    l7s_ham_state( 'payments', $payments );
+    next_ham_state( 'payments', $payments );
 
     // Ordini: link diretto alla lista ordini di WooCommerce.
-    $orders = l7s_ham_orders_url();
+    $orders = next_ham_orders_url();
     add_menu_page( 'Ordini', 'Ordini', 'edit_shop_orders', $orders, '', 'dashicons-cart', 5 );
-    l7s_ham_state( 'orders', $orders );
+    next_ham_state( 'orders', $orders );
 
     // Prenotazioni: lo slug coincide con la voce "Richieste di prenotazione" di Next Tours,
     // così il clic sul menu apre direttamente le richieste da confermare.
-    $bookings = l7s_ham_bookings_url();
+    $bookings = next_ham_bookings_url();
     if ( $bookings ) {
         add_menu_page( 'Richieste di prenotazione', 'Prenotazioni', 'edit_shop_orders', $bookings, '', 'dashicons-calendar-alt', 6 );
-        l7s_ham_state( 'bookings', $bookings );
+        next_ham_state( 'bookings', $bookings );
     }
 
     /**
@@ -214,23 +216,23 @@ function l7s_headless_admin_menu() {
         'Sito / Marketing / Aspetto',
         'Sito / Marketing',
         'manage_options',
-        'l7s-site-marketing',
-        'l7s_site_marketing_page',
+        'next-ham-site-marketing',
+        'next_ham_site_marketing_page',
         'dashicons-megaphone',
         58
     );
 
     add_submenu_page(
-        'l7s-site-marketing',
+        'next-ham-site-marketing',
         'Panoramica',
         'Panoramica',
         'manage_options',
-        'l7s-site-marketing',
-        'l7s_site_marketing_page'
+        'next-ham-site-marketing',
+        'next_ham_site_marketing_page'
     );
 
     add_submenu_page(
-        'l7s-site-marketing',
+        'next-ham-site-marketing',
         'Pagine',
         'Pagine',
         'edit_pages',
@@ -238,7 +240,7 @@ function l7s_headless_admin_menu() {
     );
 
     add_submenu_page(
-        'l7s-site-marketing',
+        'next-ham-site-marketing',
         'Aspetto',
         'Aspetto',
         'edit_theme_options',
@@ -246,7 +248,7 @@ function l7s_headless_admin_menu() {
     );
 
     add_submenu_page(
-        'l7s-site-marketing',
+        'next-ham-site-marketing',
         'Menu',
         'Menu',
         'edit_theme_options',
@@ -254,7 +256,7 @@ function l7s_headless_admin_menu() {
     );
 
     add_submenu_page(
-        'l7s-site-marketing',
+        'next-ham-site-marketing',
         'Personalizza',
         'Personalizza',
         'edit_theme_options',
@@ -268,14 +270,14 @@ function l7s_headless_admin_menu() {
         'Impostazioni Backend',
         'Impostazioni Backend',
         'manage_options',
-        'l7s-backend-settings',
-        'l7s_backend_settings_page',
+        'next-ham-backend-settings',
+        'next_ham_backend_settings_page',
         'dashicons-admin-generic',
         80
     );
 
     add_submenu_page(
-        'l7s-backend-settings',
+        'next-ham-backend-settings',
         'Impostazioni WordPress',
         'WordPress',
         'manage_options',
@@ -283,7 +285,7 @@ function l7s_headless_admin_menu() {
     );
 
     add_submenu_page(
-        'l7s-backend-settings',
+        'next-ham-backend-settings',
         'Plugin',
         'Plugin',
         'activate_plugins',
@@ -291,7 +293,7 @@ function l7s_headless_admin_menu() {
     );
 
     add_submenu_page(
-        'l7s-backend-settings',
+        'next-ham-backend-settings',
         'Strumenti',
         'Strumenti',
         'manage_options',
@@ -301,7 +303,7 @@ function l7s_headless_admin_menu() {
     // Impostazioni del plugin Next i18n (traduzioni DeepL), registrate sotto Impostazioni che è nascosto.
     if ( class_exists( 'Next_I18n_Settings' ) ) {
         add_submenu_page(
-            'l7s-backend-settings',
+            'next-ham-backend-settings',
             'Next i18n',
             'Next i18n',
             'manage_options',
@@ -338,40 +340,40 @@ function l7s_headless_admin_menu() {
 /**
  * Ultimo passaggio, quando tutti i plugin hanno registrato i loro menu.
  */
-function l7s_headless_admin_menu_finalize() {
-    if ( ! l7s_ham_applies() ) {
+function next_headless_admin_menu_finalize() {
+    if ( ! next_ham_applies() ) {
         return;
     }
 
     // Contatori: ordini in lavorazione (come fa WooCommerce) e richieste di prenotazione da gestire.
-    $orders = l7s_ham_state( 'orders' );
+    $orders = next_ham_state( 'orders' );
     if ( $orders && function_exists( 'wc_processing_order_count' )
         && apply_filters( 'woocommerce_include_processing_order_count_in_menu', true )
         && current_user_can( 'edit_others_shop_orders' ) ) {
-        l7s_ham_append_bubble( $orders, (int) wc_processing_order_count() );
+        next_ham_append_bubble( $orders, (int) wc_processing_order_count() );
     }
 
-    $bookings = l7s_ham_state( 'bookings' );
+    $bookings = next_ham_state( 'bookings' );
     if ( $bookings && function_exists( 'wc_orders_count' ) && class_exists( 'Next_Tours_Orders' ) ) {
-        l7s_ham_append_bubble( $bookings, (int) wc_orders_count( Next_Tours_Orders::STATUS ) );
+        next_ham_append_bubble( $bookings, (int) wc_orders_count( Next_Tours_Orders::STATUS ) );
     }
 
-    l7s_ham_group_siteground();
-    l7s_ham_reset_separators();
+    next_ham_group_siteground();
+    next_ham_reset_separators();
 }
 
 /**
  * Raccoglie i menu dei plugin SiteGround in un'unica voce "SiteGround" a tendina.
  * Ogni plugin compare come intestazione (link alla sua dashboard) seguita dalle sue pagine.
  */
-function l7s_ham_group_siteground() {
+function next_ham_group_siteground() {
     global $menu, $submenu;
 
     $items = array();
     $urls  = array();
 
-    foreach ( l7s_ham_siteground_plugins() as $slug => $label ) {
-        $key = l7s_ham_menu_key( $slug );
+    foreach ( next_ham_siteground_plugins() as $slug => $label ) {
+        $key = next_ham_menu_key( $slug );
         if ( null === $key ) {
             continue; // Plugin non attivo.
         }
@@ -379,8 +381,8 @@ function l7s_ham_group_siteground() {
         $items[] = array(
             'title' => $label,
             'cap'   => $menu[ $key ][1],
-            'url'   => l7s_ham_page_url( $slug ),
-            'class' => 'l7s-sg-head',
+            'url'   => next_ham_page_url( $slug ),
+            'class' => 'next-ham-sg-head',
         );
 
         if ( ! empty( $submenu[ $slug ] ) ) {
@@ -391,8 +393,8 @@ function l7s_ham_group_siteground() {
                 $items[] = array(
                     'title' => trim( wp_strip_all_tags( $sub[0] ) ),
                     'cap'   => $sub[1],
-                    'url'   => l7s_ham_page_url( $sub[2] ),
-                    'class' => 'l7s-sg-sub',
+                    'url'   => next_ham_page_url( $sub[2] ),
+                    'class' => 'next-ham-sg-sub',
                 );
             }
         }
@@ -419,14 +421,14 @@ function l7s_ham_group_siteground() {
         $urls[] = $item['url'];
     }
 
-    l7s_ham_state( 'siteground', $parent );
-    l7s_ham_state( 'siteground_urls', $urls );
+    next_ham_state( 'siteground', $parent );
+    next_ham_state( 'siteground_urls', $urls );
 }
 
 /**
  * Sostituisce i separatori (WordPress, WooCommerce, …) con i due usati tra i blocchi del menu.
  */
-function l7s_ham_reset_separators() {
+function next_ham_reset_separators() {
     global $menu;
 
     foreach ( $menu as $key => $item ) {
@@ -435,19 +437,19 @@ function l7s_ham_reset_separators() {
         }
     }
 
-    $menu[] = array( '', 'read', 'l7s-separator-shop', '', 'wp-menu-separator' ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
-    $menu[] = array( '', 'read', 'l7s-separator-hosting', '', 'wp-menu-separator' ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
+    $menu[] = array( '', 'read', 'next-ham-separator-shop', '', 'wp-menu-separator' ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
+    $menu[] = array( '', 'read', 'next-ham-separator-hosting', '', 'wp-menu-separator' ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
 }
 
-function l7s_ham_custom_menu_order( $custom ) {
-    return l7s_ham_applies() ? true : $custom;
+function next_ham_custom_menu_order( $custom ) {
+    return next_ham_applies() ? true : $custom;
 }
 
 /**
  * Ordine finale: e-commerce in primo piano, poi il resto, SiteGround in fondo.
  */
-function l7s_ham_menu_order( $order ) {
-    if ( ! l7s_ham_applies() || ! is_array( $order ) ) {
+function next_ham_menu_order( $order ) {
+    if ( ! next_ham_applies() || ! is_array( $order ) ) {
         return $order;
     }
 
@@ -456,20 +458,20 @@ function l7s_ham_menu_order( $order ) {
             array_filter(
                 array(
                     'edit.php?post_type=product',   // Catalogo
-                    l7s_ham_state( 'payments' ),    // Pagamenti
-                    l7s_ham_state( 'orders' ),      // Ordini
+                    next_ham_state( 'payments' ),    // Pagamenti
+                    next_ham_state( 'orders' ),      // Ordini
                     'upload.php',                   // Media
                     'users.php',                    // Utenti
-                    l7s_ham_state( 'bookings' ),    // Prenotazioni
+                    next_ham_state( 'bookings' ),    // Prenotazioni
                 )
             ),
             $order
         )
     );
 
-    $siteground = l7s_ham_state( 'siteground' );
+    $siteground = next_ham_state( 'siteground' );
     $back       = ( $siteground && in_array( $siteground, $order, true ) ) ? array( $siteground ) : array();
-    $separators = array( 'l7s-separator-shop', 'l7s-separator-hosting' );
+    $separators = array( 'next-ham-separator-shop', 'next-ham-separator-hosting' );
 
     $rest = array();
     foreach ( $order as $slug ) {
@@ -479,7 +481,7 @@ function l7s_ham_menu_order( $order ) {
         $rest[] = $slug;
     }
 
-    return array_merge( $front, array( 'l7s-separator-shop' ), $rest, array( 'l7s-separator-hosting' ), $back );
+    return array_merge( $front, array( 'next-ham-separator-shop' ), $rest, array( 'next-ham-separator-hosting' ), $back );
 }
 
 /**
@@ -487,16 +489,16 @@ function l7s_ham_menu_order( $order ) {
  *
  * @return array|null array( parent_file, submenu_file|null )
  */
-function l7s_ham_current_target() {
+function next_ham_current_target() {
     global $plugin_page, $typenow;
 
-    if ( ! l7s_ham_applies() ) {
+    if ( ! next_ham_applies() ) {
         return null;
     }
 
     // phpcs:disable WordPress.Security.NonceVerification.Recommended -- sola lettura per evidenziare il menu.
     $page     = isset( $plugin_page ) ? (string) $plugin_page : '';
-    $bookings = l7s_ham_state( 'bookings' );
+    $bookings = next_ham_state( 'bookings' );
 
     // Ordini (HPOS: admin.php?page=wc-orders, classico: edit.php?post_type=shop_order).
     if ( 'wc-orders' === $page || ( '' === $page && 'shop_order' === $typenow ) ) {
@@ -509,7 +511,7 @@ function l7s_ham_current_target() {
         if ( $bookings && class_exists( 'Next_Tours_Orders' ) && 'wc-' . Next_Tours_Orders::STATUS === $status ) {
             return array( $bookings, $bookings );
         }
-        $orders = l7s_ham_state( 'orders' );
+        $orders = next_ham_state( 'orders' );
         return $orders ? array( $orders, null ) : null;
     }
 
@@ -523,8 +525,8 @@ function l7s_ham_current_target() {
         $tab     = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : '';
         $section = isset( $_GET['section'] ) ? sanitize_key( wp_unslash( $_GET['section'] ) ) : '';
 
-        if ( 'checkout' === $tab && l7s_ham_state( 'payments' ) ) {
-            return array( l7s_ham_state( 'payments' ), null );
+        if ( 'checkout' === $tab && next_ham_state( 'payments' ) ) {
+            return array( next_ham_state( 'payments' ), null );
         }
         if ( $bookings && 'products' === $tab && class_exists( 'Next_Tours_Settings' ) && Next_Tours_Settings::SECTION === $section ) {
             return array( $bookings, 'admin.php?page=wc-settings&tab=products&section=' . Next_Tours_Settings::SECTION );
@@ -536,14 +538,14 @@ function l7s_ham_current_target() {
     // phpcs:enable
 
     // Pagine dei plugin SiteGround.
-    $sg_urls = l7s_ham_state( 'siteground_urls' );
+    $sg_urls = next_ham_state( 'siteground_urls' );
     if ( '' !== $page && $sg_urls && in_array( 'admin.php?page=' . $page, $sg_urls, true ) ) {
-        return array( l7s_ham_state( 'siteground' ), 'admin.php?page=' . $page );
+        return array( next_ham_state( 'siteground' ), 'admin.php?page=' . $page );
     }
 
     // Impostazioni Next i18n.
     if ( class_exists( 'Next_I18n_Settings' ) && Next_I18n_Settings::PAGE === $page ) {
-        return array( 'l7s-backend-settings', 'options-general.php?page=' . Next_I18n_Settings::PAGE );
+        return array( 'next-ham-backend-settings', 'options-general.php?page=' . Next_I18n_Settings::PAGE );
     }
 
     return null;
@@ -552,25 +554,25 @@ function l7s_ham_current_target() {
 /**
  * Menu nativi nascosti => gruppo personalizzato che ne contiene le voci.
  */
-function l7s_ham_hidden_parents() {
+function next_ham_hidden_parents() {
     return array(
-        'options-general.php'     => 'l7s-backend-settings',
-        'plugins.php'             => 'l7s-backend-settings',
-        'tools.php'               => 'l7s-backend-settings',
-        'edit.php?post_type=page' => 'l7s-site-marketing',
-        'themes.php'              => 'l7s-site-marketing',
+        'options-general.php'     => 'next-ham-backend-settings',
+        'plugins.php'             => 'next-ham-backend-settings',
+        'tools.php'               => 'next-ham-backend-settings',
+        'edit.php?post_type=page' => 'next-ham-site-marketing',
+        'themes.php'              => 'next-ham-site-marketing',
     );
 }
 
-function l7s_ham_parent_file( $parent_file ) {
-    $target = l7s_ham_current_target();
+function next_ham_parent_file( $parent_file ) {
+    $target = next_ham_current_target();
     if ( $target ) {
         return $target[0];
     }
 
     // Pagine sotto un menu nativo nascosto (es. Impostazioni → Lettura): apre il gruppo che lo sostituisce.
-    $hidden = l7s_ham_hidden_parents();
-    if ( l7s_ham_applies() && is_string( $parent_file ) && isset( $hidden[ $parent_file ] ) ) {
+    $hidden = next_ham_hidden_parents();
+    if ( next_ham_applies() && is_string( $parent_file ) && isset( $hidden[ $parent_file ] ) ) {
         return $hidden[ $parent_file ];
     }
 
@@ -580,7 +582,7 @@ function l7s_ham_parent_file( $parent_file ) {
 /**
  * Vero se l'URL è la home dell'admin (/wp-admin/ o vuoto), cioè nessuna pagina specifica richiesta.
  */
-function l7s_ham_is_admin_home( $url ) {
+function next_ham_is_admin_home( $url ) {
     if ( '' === (string) $url ) {
         return true;
     }
@@ -596,48 +598,48 @@ function l7s_ham_is_admin_home( $url ) {
 /**
  * Dopo il login gli amministratori arrivano sugli Ordini, salvo che chiedessero una pagina precisa.
  */
-function l7s_ham_login_redirect( $redirect_to, $requested_redirect_to, $user ) {
+function next_ham_login_redirect( $redirect_to, $requested_redirect_to, $user ) {
     if ( ! ( $user instanceof WP_User ) || ! user_can( $user, 'manage_options' ) ) {
         return $redirect_to;
     }
-    if ( ! l7s_ham_is_admin_home( $requested_redirect_to ) || ! l7s_ham_is_admin_home( $redirect_to ) ) {
+    if ( ! next_ham_is_admin_home( $requested_redirect_to ) || ! next_ham_is_admin_home( $redirect_to ) ) {
         return $redirect_to;
     }
-    return admin_url( l7s_ham_orders_url() );
+    return admin_url( next_ham_orders_url() );
 }
 
 /**
  * Aprendo /wp-admin/ si va agli Ordini. La Bacheca resta raggiungibile da /wp-admin/index.php.
  */
-function l7s_ham_dashboard_redirect() {
-    if ( ! l7s_ham_applies() || ! empty( $_GET ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+function next_ham_dashboard_redirect() {
+    if ( ! next_ham_applies() || ! empty( $_GET ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
         return;
     }
     $request_path = (string) wp_parse_url( isset( $_SERVER['REQUEST_URI'] ) ? wp_unslash( $_SERVER['REQUEST_URI'] ) : '', PHP_URL_PATH ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
     if ( '' === $request_path || 'index.php' === basename( $request_path ) ) {
         return;
     }
-    wp_safe_redirect( admin_url( l7s_ham_orders_url() ) );
+    wp_safe_redirect( admin_url( next_ham_orders_url() ) );
     exit;
 }
 
-function l7s_ham_submenu_file( $submenu_file ) {
-    $target = l7s_ham_current_target();
+function next_ham_submenu_file( $submenu_file ) {
+    $target = next_ham_current_target();
     return ( $target && null !== $target[1] ) ? $target[1] : $submenu_file;
 }
 
 /**
  * Stile della tendina SiteGround: nome del plugin in grassetto, pagine rientrate.
  */
-function l7s_ham_admin_css() {
-    if ( ! l7s_ham_applies() ) {
+function next_ham_admin_css() {
+    if ( ! next_ham_applies() ) {
         return;
     }
     ?>
-    <style id="l7s-headless-admin-menu">
-        #adminmenu .wp-submenu .l7s-sg-head { font-weight: 600; }
-        #adminmenu .wp-submenu li:not(.wp-first-item) > a > .l7s-sg-head { display: inline-block; margin-top: 6px; }
-        #adminmenu .wp-submenu .l7s-sg-sub { display: inline-block; padding-left: 12px; }
+    <style id="next-ham-headless-admin-menu">
+        #adminmenu .wp-submenu .next-ham-sg-head { font-weight: 600; }
+        #adminmenu .wp-submenu li:not(.wp-first-item) > a > .next-ham-sg-head { display: inline-block; margin-top: 6px; }
+        #adminmenu .wp-submenu .next-ham-sg-sub { display: inline-block; padding-left: 12px; }
     </style>
     <?php
 }
@@ -645,7 +647,7 @@ function l7s_ham_admin_css() {
 /**
  * Pagina introduttiva Sito / Marketing.
  */
-function l7s_site_marketing_page() {
+function next_ham_site_marketing_page() {
     ?>
     <div class="wrap">
         <h1>Sito / Marketing / Aspetto</h1>
@@ -658,7 +660,7 @@ function l7s_site_marketing_page() {
 /**
  * Pagina introduttiva Impostazioni Backend.
  */
-function l7s_backend_settings_page() {
+function next_ham_backend_settings_page() {
     ?>
     <div class="wrap">
         <h1>Impostazioni Backend</h1>

@@ -5,7 +5,7 @@ WC requires at least: 8.8
 License: MIT
 
 Tour products (experiences, day tours, multi-day packages) for the headless
-Next.js storefront (wine-travel-next-woo).
+Next.js storefronts based on next-woo (wine-travel-next-woo, open-travel-next-woo…).
 
 == What it adds ==
 

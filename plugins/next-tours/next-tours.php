@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Next Tours
  * Description: Prodotti "Tour" per la vetrina Next.js: esperienze, tour giornalieri e pacchetti multi-giorno con partenze fisse e/o date libere, conferma immediata o su richiesta, e modelli di prezzo flessibili.
- * Version: 0.2.0
+ * Version: 2.0.0
  * Requires at least: 6.0
  * Requires PHP: 7.4
  * Requires Plugins: woocommerce
@@ -16,7 +16,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('NEXT_TOURS_VERSION', '0.2.0');
+define('NEXT_TOURS_VERSION', '2.0.0');
 define('NEXT_TOURS_FILE', __FILE__);
 define('NEXT_TOURS_DIR', plugin_dir_path(__FILE__));
 define('NEXT_TOURS_URL', plugin_dir_url(__FILE__));

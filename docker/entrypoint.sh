@@ -7,19 +7,17 @@ copy_custom_files() {
         sleep 2
     done
 
-    # Copy plugin if not already present
-    if [ ! -d /var/www/html/wp-content/plugins/next-revalidate ]; then
-        echo "Installing next-revalidate plugin..."
-        cp -r /usr/src/next-revalidate /var/www/html/wp-content/plugins/
-        chown -R www-data:www-data /var/www/html/wp-content/plugins/next-revalidate
-    fi
-
-    # Copy theme if not already present
-    if [ ! -d /var/www/html/wp-content/themes/nextjs-headless ]; then
-        echo "Installing nextjs-headless theme..."
-        cp -r /usr/src/nextjs-headless /var/www/html/wp-content/themes/
-        chown -R www-data:www-data /var/www/html/wp-content/themes/nextjs-headless
-    fi
+    # Copy the suite plugins and theme if not already present (later versions
+    # arrive through the Next Woo updater, from GitHub Releases)
+    for src in /usr/src/next-woo/plugins/* /usr/src/next-woo/themes/*; do
+        kind=$(basename "$(dirname "$src")")
+        dest="/var/www/html/wp-content/$kind/$(basename "$src")"
+        if [ ! -d "$dest" ]; then
+            echo "Installing $(basename "$src") ($kind)..."
+            cp -r "$src" "$dest"
+            chown -R www-data:www-data "$dest"
+        fi
+    done
 
     # Create robots.txt to block all crawlers (Next.js is the public site)
     echo "Creating robots.txt..."

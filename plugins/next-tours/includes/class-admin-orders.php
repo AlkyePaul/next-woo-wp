@@ -215,13 +215,11 @@ class Next_Tours_Admin_Orders {
     // -----------------------------------------------------------------------
 
     /**
-     * Menu parent: the "Backend Headless" menu of the Headless Admin Menu plugin
-     * when it is active (it hides the WooCommerce menu), WooCommerce otherwise.
-     * Filterable for other admin-menu plugins.
+     * Menu parent: WooCommerce by default. Next Headless Admin (and any other
+     * admin-menu plugin) moves it through the filter.
      */
     public static function menu_parent() {
-        $parent = function_exists('l7s_headless_admin_menu') ? 'l7s-headless-dashboard' : 'woocommerce';
-        return apply_filters('next_tours_admin_menu_parent', $parent);
+        return apply_filters('next_tours_admin_menu_parent', 'woocommerce');
     }
 
     /** Orders list filtered on booking requests (HPOS or legacy screen). */

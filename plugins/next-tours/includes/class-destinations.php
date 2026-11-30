@@ -10,8 +10,13 @@
  *
  *   _next_destination = {
  *     subtitle, intro (HTML), gallery [attachment ids], zones [{name, text, lat, lng}],
- *     grapes [string], best_months [1..12], getting_there
+ *     highlights [string], best_months [1..12], getting_there
  *   }
+ *
+ * Field labels in the edit screen are generic; a project can rename them with
+ * the `next_tours_destination_labels` filter (see labels()). `grapes` is the
+ * pre-2.0 name of `highlights`: still read from old meta, still accepted on
+ * REST writes, and still returned as an alias until the storefronts move over.
  */
 
 if (!defined('ABSPATH')) {
@@ -56,7 +61,7 @@ class Next_Tours_Destinations {
             'intro'         => '',
             'gallery'       => array(),
             'zones'         => array(),
-            'grapes'        => array(),
+            'highlights'    => array(),
             'best_months'   => array(),
             'getting_there' => '',
         );
@@ -64,12 +69,36 @@ class Next_Tours_Destinations {
 
     public static function get($term_id) {
         $stored = get_term_meta($term_id, self::META, true);
-        return is_array($stored) ? array_merge(self::defaults(), array_intersect_key($stored, self::defaults())) : self::defaults();
+        if (!is_array($stored)) {
+            return self::defaults();
+        }
+        return array_merge(self::defaults(), array_intersect_key(self::upgrade($stored), self::defaults()));
+    }
+
+    /** Pre-2.0 meta stored the highlights as `grapes`. */
+    private static function upgrade($data) {
+        if (!isset($data['highlights']) && isset($data['grapes'])) {
+            $data['highlights'] = $data['grapes'];
+        }
+        unset($data['grapes']);
+        return $data;
+    }
+
+    /** Edit-screen labels: generic by default, renamed per project via the filter. */
+    public static function labels() {
+        return apply_filters('next_tours_destination_labels', array(
+            'intro'              => __('Il territorio', 'next-tours'),
+            'intro_hint'         => __('Il racconto del paese: storia, paesaggi, cosa lo rende unico.', 'next-tours'),
+            'zones'              => __('Zone', 'next-tours'),
+            'highlights'         => __('Da non perdere', 'next-tours'),
+            'highlights_hint'    => __('Es. piatti tipici, luoghi simbolo, prodotti locali. Separati da virgola.', 'next-tours'),
+            'getting_there_hint' => __('Aeroporti, collegamenti, tempi di viaggio.', 'next-tours'),
+        ));
     }
 
     /** Accepts the edit form (strings, keyed rows) and the REST shape (lists, arrays). */
     public static function sanitize($raw) {
-        $raw = is_array($raw) ? $raw : array();
+        $raw = is_array($raw) ? self::upgrade($raw) : array();
 
         $gallery = isset($raw['gallery']) ? $raw['gallery'] : array();
         $gallery = is_array($gallery) ? $gallery : explode(',', (string) $gallery);
@@ -95,9 +124,9 @@ class Next_Tours_Destinations {
             );
         }
 
-        $grapes = isset($raw['grapes']) ? $raw['grapes'] : array();
-        $grapes = is_array($grapes) ? $grapes : explode(',', wp_unslash((string) $grapes));
-        $grapes = array_values(array_filter(array_map('sanitize_text_field', $grapes), 'strlen'));
+        $highlights = isset($raw['highlights']) ? $raw['highlights'] : array();
+        $highlights = is_array($highlights) ? $highlights : explode(',', wp_unslash((string) $highlights));
+        $highlights = array_values(array_filter(array_map('sanitize_text_field', $highlights), 'strlen'));
 
         $months = isset($raw['best_months']) && is_array($raw['best_months']) ? $raw['best_months'] : array();
         // Form checkboxes arrive as month => 1, REST as a list of months
@@ -112,7 +141,7 @@ class Next_Tours_Destinations {
             'intro'         => isset($raw['intro']) ? wp_kses_post(wp_unslash($raw['intro'])) : '',
             'gallery'       => $gallery,
             'zones'         => $zones,
-            'grapes'        => $grapes,
+            'highlights'    => $highlights,
             'best_months'   => $months,
             'getting_there' => isset($raw['getting_there']) ? sanitize_textarea_field(wp_unslash($raw['getting_there'])) : '',
         );
@@ -145,6 +174,8 @@ class Next_Tours_Destinations {
             );
         }
         $data['gallery'] = $images;
+        // Deprecated alias for storefronts built before 2.0
+        $data['grapes'] = $data['highlights'];
         return $data;
     }
 
@@ -164,7 +195,7 @@ class Next_Tours_Destinations {
             return;
         }
         $current = self::get($term->term_id);
-        $incoming = array_intersect_key($request['destination'], self::defaults());
+        $incoming = array_intersect_key(self::upgrade($request['destination']), self::defaults());
         $clean = self::sanitize(array_merge($current, $incoming));
         update_term_meta($term->term_id, self::META, $clean);
     }
@@ -235,17 +266,18 @@ class Next_Tours_Destinations {
         echo '</div></td></tr>';
 
         // Intro
-        echo '<tr class="form-field"><th scope="row"><label for="next-destination-intro">' . esc_html__('Il territorio', 'next-tours') . '</label></th><td>';
+        $labels = self::labels();
+        echo '<tr class="form-field"><th scope="row"><label for="next-destination-intro">' . esc_html($labels['intro']) . '</label></th><td>';
         wp_editor($d['intro'], 'next-destination-intro', array(
             'textarea_name' => $f . '[intro]',
             'textarea_rows' => 10,
             'media_buttons' => false,
             'teeny'         => true,
         ));
-        echo '<p class="description">' . esc_html__('Il racconto del paese e del suo vino: storia, paesaggi, cosa lo rende unico.', 'next-tours') . '</p></td></tr>';
+        echo '<p class="description">' . esc_html($labels['intro_hint']) . '</p></td></tr>';
 
         // Zones
-        echo '<tr class="form-field"><th scope="row">' . esc_html__('Zone del vino', 'next-tours') . '</th><td>';
+        echo '<tr class="form-field"><th scope="row">' . esc_html($labels['zones']) . '</th><td>';
         echo '<div class="next-tours-repeater" data-next-tours-repeater><div class="next-tours-cards" data-rows>';
         foreach ($d['zones'] as $i => $zone) {
             self::zone_row((string) $i, $zone);
@@ -257,10 +289,10 @@ class Next_Tours_Destinations {
         echo '<p class="description">' . esc_html__('Le coordinate (facoltative) mettono la zona sulla mappa del paese: si copiano da Google Maps, tasto destro sul punto.', 'next-tours') . '</p>';
         echo '</div></td></tr>';
 
-        // Grapes
-        echo '<tr class="form-field"><th scope="row"><label for="next-destination-grapes">' . esc_html__('Vitigni principali', 'next-tours') . '</label></th><td>';
-        echo '<input type="text" id="next-destination-grapes" name="' . esc_attr($f . '[grapes]') . '" value="' . esc_attr(implode(', ', $d['grapes'])) . '" />';
-        echo '<p class="description">' . esc_html__('Separati da virgola.', 'next-tours') . '</p></td></tr>';
+        // Highlights
+        echo '<tr class="form-field"><th scope="row"><label for="next-destination-highlights">' . esc_html($labels['highlights']) . '</label></th><td>';
+        echo '<input type="text" id="next-destination-highlights" name="' . esc_attr($f . '[highlights]') . '" value="' . esc_attr(implode(', ', $d['highlights'])) . '" />';
+        echo '<p class="description">' . esc_html($labels['highlights_hint']) . '</p></td></tr>';
 
         // Best months
         echo '<tr class="form-field"><th scope="row">' . esc_html__('Periodo migliore', 'next-tours') . '</th><td><div class="next-tours-weekdays next-tours-months">';
@@ -273,7 +305,7 @@ class Next_Tours_Destinations {
         // Getting there
         echo '<tr class="form-field"><th scope="row"><label for="next-destination-getting-there">' . esc_html__('Come arrivare', 'next-tours') . '</label></th><td>';
         echo '<textarea id="next-destination-getting-there" name="' . esc_attr($f . '[getting_there]') . '" rows="3">' . esc_textarea($d['getting_there']) . '</textarea>';
-        echo '<p class="description">' . esc_html__('Aeroporti, collegamenti, tempi di viaggio dall’Italia.', 'next-tours') . '</p></td></tr>';
+        echo '<p class="description">' . esc_html($labels['getting_there_hint']) . '</p></td></tr>';
     }
 
     private static function gallery_item($id) {

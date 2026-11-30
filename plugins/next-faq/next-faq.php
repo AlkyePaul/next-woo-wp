@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Next FAQ
  * Description: Domande frequenti per la vetrina Next.js: due elenchi (home page e pagine prodotto) gestiti dalla bacheca, ordinabili e traducibili con Next i18n.
- * Version: 0.1.0
+ * Version: 2.0.0
  * Requires at least: 6.0
  * Requires PHP: 7.4
  * Author: AlkyePaul
@@ -14,7 +14,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('NEXT_FAQ_VERSION', '0.1.0');
+define('NEXT_FAQ_VERSION', '2.0.0');
 
 /*
  * Modello

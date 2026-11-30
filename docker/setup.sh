@@ -36,7 +36,7 @@ if ! wp core is-installed --allow-root 2>/dev/null; then
 
   echo "WordPress installed successfully!"
 
-  # Remove default plugins (keep only next-revalidate)
+  # Remove default plugins
   echo "Removing default plugins..."
   wp plugin delete akismet --allow-root 2>/dev/null || true
   wp plugin delete hello --allow-root 2>/dev/null || true
@@ -57,21 +57,22 @@ if ! wp plugin is-active woocommerce --allow-root 2>/dev/null; then
   fi
 fi
 
-# Activate the revalidation plugin if not already active
-if ! wp plugin is-active next-revalidate --allow-root 2>/dev/null; then
-  echo "Activating Next.js Revalidation plugin..."
-  wp plugin activate next-revalidate --allow-root
-fi
+# Activate the suite (WooCommerce first: Next Tours requires it)
+for plugin in next-woo next-revalidate next-i18n next-faq next-tours next-headless-admin; do
+  if ! wp plugin is-active "$plugin" --allow-root 2>/dev/null; then
+    echo "Activating $plugin..."
+    wp plugin activate "$plugin" --allow-root || echo "WARNING: could not activate $plugin"
+  fi
+done
 
 # Activate the headless theme
 echo "Activating Next.js Headless theme..."
 wp theme activate nextjs-headless --allow-root || echo "WARNING: Could not activate nextjs-headless theme"
 
-# Configure the plugin if NEXTJS_URL is set
+# Configure the revalidation plugin if NEXTJS_URL is set
 if [ -n "$NEXTJS_URL" ]; then
   echo "Configuring Next.js Revalidation plugin..."
-  # Plugin expects: nextjs_url, webhook_secret, cooldown (no enable_notifications field)
-  wp option update next_revalidate_settings "{\"nextjs_url\":\"${NEXTJS_URL}\",\"webhook_secret\":\"${WORDPRESS_WEBHOOK_SECRET:-}\",\"cooldown\":2}" --format=json --allow-root
+  wp option update next_revalidation_settings "{\"next_url\":\"${NEXTJS_URL}\",\"webhook_secret\":\"${WORDPRESS_WEBHOOK_SECRET:-}\",\"revalidation_cooldown\":2}" --format=json --allow-root
   echo "Plugin configured with Next.js URL: $NEXTJS_URL"
 fi
 
