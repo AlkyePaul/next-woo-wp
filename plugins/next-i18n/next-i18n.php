@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Next i18n
  * Description: Traduzioni dei contenuti per la vetrina Next.js. Ogni lingua è salvata come campo dello stesso prodotto/post (un solo prodotto, un solo stock), con traduzione automatica tramite DeepL.
- * Version: 2.0.0
+ * Version: 2.1.0
  * Requires at least: 6.0
  * Requires PHP: 7.4
  * Author: AlkyePaul
@@ -14,7 +14,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('NEXT_I18N_VERSION', '2.0.0');
+define('NEXT_I18N_VERSION', '2.1.0');
 define('NEXT_I18N_DIR', plugin_dir_path(__FILE__));
 define('NEXT_I18N_URL', plugin_dir_url(__FILE__));
 

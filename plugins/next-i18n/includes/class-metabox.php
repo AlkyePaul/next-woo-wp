@@ -70,7 +70,7 @@ class Next_I18n_Metabox {
         } elseif ($is_new) {
             echo '<p class="next-i18n-note">' . esc_html__('Salva una bozza per poter usare la traduzione automatica.', 'next-i18n') . '</p>';
         } else {
-            echo '<p class="next-i18n-note">' . esc_html__('DeepL traduce il testo italiano salvato: salva prima le modifiche all\'italiano.', 'next-i18n') . '</p>';
+            echo '<p class="next-i18n-note">' . esc_html__('DeepL traduce il testo sorgente salvato: salva prima le modifiche.', 'next-i18n') . '</p>';
         }
 
         foreach ($locales as $index => $locale) {
@@ -88,7 +88,7 @@ class Next_I18n_Metabox {
             if ($value('title') === '' && $value('content') === '') {
                 $badge = array('missing', __('Mancante', 'next-i18n'));
             } elseif (Next_I18n::is_stale($entry, $post)) {
-                $badge = array('stale', __('Da aggiornare: l\'italiano è cambiato', 'next-i18n'));
+                $badge = array('stale', __('Da aggiornare: il testo sorgente è cambiato', 'next-i18n'));
             } elseif (!empty($entry['reviewed'])) {
                 $badge = array('reviewed', __('Revisionata', 'next-i18n'));
             } elseif ($value('translated_by') === 'deepl') {

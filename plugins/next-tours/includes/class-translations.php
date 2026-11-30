@@ -3,7 +3,7 @@
  * Translations of the tour fields, through the Next i18n plugin's DeepL setup.
  *
  * Storage: _next_tour_i18n = { es: { texts: { "highlights.0": "…", … }, source_hash, translated_at }, … }
- * Texts are keyed by their path in the Italian source (see source_texts()).
+ * Texts are keyed by their path in the source-language texts (see source_texts()).
  *
  * Translations are machine-made (DeepL), on demand (button in the "Tour" tab)
  * or automatically after saving when Next i18n's "auto translate" is on.
@@ -36,7 +36,7 @@ class Next_Tours_Translations {
         return self::available() ? Next_I18n::target_locales() : array();
     }
 
-    /** Italian source texts, flattened: path => text. */
+    /** Source-language texts, flattened: path => text. */
     public static function source_texts($id) {
         $info = Next_Tours::get_info($id);
         $pricing = Next_Tours::get_pricing($id);
@@ -78,7 +78,7 @@ class Next_Tours_Translations {
         return is_array($value) ? $value : array();
     }
 
-    /** Locales missing or translated from an older version of the Italian texts. */
+    /** Locales missing or translated from an older version of the source texts. */
     public static function pending_locales($id) {
         if (!self::source_texts($id)) {
             return array();
@@ -136,7 +136,7 @@ class Next_Tours_Translations {
      *   itinerary[{title, description, accommodation}], important_info,
      *   cancellation_policy, meeting_point_notes, person_types{key: label},
      *   extras{key: label}, unit_label, outdated }
-     * Untranslated entries fall back to the Italian text.
+     * Untranslated entries fall back to the source text.
      */
     public static function rest_field($id) {
         $stored = self::get($id);

@@ -7,7 +7,8 @@
  *                                        translated_by, reviewed, updated_at}, en: {...} }
  *   _next_i18n_slug_{loc}  string flat copy of each slug, for lookups and uniqueness
  *
- * The Italian source stays in the native WordPress/WooCommerce fields.
+ * The source text (source_locale(), Italian by default) stays in the native
+ * WordPress/WooCommerce fields.
  */
 
 if (!defined('ABSPATH')) {
@@ -17,8 +18,18 @@ if (!defined('ABSPATH')) {
 class Next_I18n {
     const META_KEY = '_next_i18n';
     const SLUG_META_PREFIX = '_next_i18n_slug_';
+    /** @deprecated 2.1 Default only: use source_locale(). */
     const SOURCE_LOCALE = 'it';
     const FIELDS = array('title', 'slug', 'excerpt', 'content');
+
+    /**
+     * Language the WordPress/WooCommerce content is written in. Must match the
+     * storefront's defaultLocale (i18n/routing.ts). Setting, then filter.
+     */
+    public static function source_locale() {
+        $code = self::normalize_locale((string) Next_I18n_Settings::get('source_locale'));
+        return apply_filters('next_i18n_source_locale', $code !== '' ? $code : self::SOURCE_LOCALE);
+    }
 
     /** Post types that get a "Traduzioni" box. */
     public static function post_types() {
@@ -71,7 +82,7 @@ class Next_I18n {
         return is_array($value) ? $value : array();
     }
 
-    /** Fingerprint of the Italian source, used to flag outdated translations. */
+    /** Fingerprint of the source text, used to flag outdated translations. */
     public static function source_hash($post) {
         $post = get_post($post);
         if (!$post) {
@@ -80,7 +91,7 @@ class Next_I18n {
         return md5($post->post_title . "\0" . $post->post_excerpt . "\0" . $post->post_content);
     }
 
-    /** True when the Italian text changed after this translation was made. */
+    /** True when the source text changed after this translation was made. */
     public static function is_stale(array $entry, $post) {
         return !empty($entry['source_hash']) && $entry['source_hash'] !== self::source_hash($post);
     }
@@ -150,7 +161,7 @@ class Next_I18n {
     }
 
     /**
-     * Translate a post's saved Italian fields with DeepL.
+     * Translate a post's saved source fields with DeepL.
      *
      * @return array|WP_Error {title, slug, excerpt, content}
      */

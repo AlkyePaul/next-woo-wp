@@ -51,7 +51,7 @@ class Next_I18n_Store_Api {
             return array('slugs' => (object) array(), 'translations' => (object) array());
         }
 
-        $slugs = array(Next_I18n::SOURCE_LOCALE => get_post_field('post_name', $product_id));
+        $slugs = array(Next_I18n::source_locale() => get_post_field('post_name', $product_id));
         $translations = array();
         $stored = Next_I18n::get_translations($product_id);
 

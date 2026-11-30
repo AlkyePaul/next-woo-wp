@@ -99,7 +99,7 @@ class Next_I18n_Rest {
             }
         }
         return array(
-            'source'    => Next_I18n::SOURCE_LOCALE,
+            'source'    => Next_I18n::source_locale(),
             'languages' => $languages,
         );
     }
@@ -122,7 +122,7 @@ class Next_I18n_Rest {
         $locales = Next_I18n::target_locales();
         $items = array();
         foreach ($ids as $id) {
-            $slugs = array(Next_I18n::SOURCE_LOCALE => get_post_field('post_name', $id));
+            $slugs = array(Next_I18n::source_locale() => get_post_field('post_name', $id));
             foreach ($locales as $locale) {
                 $slug = get_post_meta($id, Next_I18n::SLUG_META_PREFIX . $locale, true);
                 if ($slug !== '') {

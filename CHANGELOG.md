@@ -2,6 +2,14 @@
 
 One version for the whole suite. See README → "Versions and releases".
 
+## [2.1.0] - 2026-11-30
+
+### Added
+- **next-i18n:** source language is a setting (Settings → Next i18n → *Lingua sorgente*, default `it`), plus the `next_i18n_source_locale` filter. A project can write its WordPress content in Spanish or English, and DeepL translates from that language.
+
+### Changed
+- **next-i18n:** admin text says "source text" instead of "Italian". `Next_I18n::SOURCE_LOCALE` is deprecated; use `Next_I18n::source_locale()`.
+
 ## [2.0.0] - 2026-11-30
 
 First release as a standalone suite. Before this, each plugin was copied into its storefront repo with its own version.

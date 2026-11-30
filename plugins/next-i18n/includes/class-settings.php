@@ -28,6 +28,7 @@ class Next_I18n_Settings {
 
     public static function defaults() {
         return array(
+            'source_locale'  => 'it',
             'languages'      => array(
                 array('code' => 'es', 'label' => 'Español', 'deepl' => 'ES', 'enabled' => 1),
                 array('code' => 'en', 'label' => 'English', 'deepl' => 'EN-GB', 'enabled' => 1),
@@ -72,6 +73,10 @@ class Next_I18n_Settings {
 
     public static function sanitize($input) {
         $input = is_array($input) ? $input : array();
+        $source = Next_I18n::normalize_locale(isset($input['source_locale']) ? $input['source_locale'] : '');
+        if ($source === '') {
+            $source = self::defaults()['source_locale'];
+        }
 
         $languages = array();
         $seen = array();
@@ -81,7 +86,7 @@ class Next_I18n_Settings {
                 continue;
             }
             $code = Next_I18n::normalize_locale(isset($row['code']) ? $row['code'] : '');
-            if ($code === '' || $code === Next_I18n::SOURCE_LOCALE || isset($seen[$code])) {
+            if ($code === '' || $code === $source || isset($seen[$code])) {
                 continue;
             }
             $seen[$code] = true;
@@ -108,6 +113,7 @@ class Next_I18n_Settings {
 
         // The API key is deliberately NOT part of the returned settings.
         return array(
+            'source_locale'  => $source,
             'languages'      => $languages,
             'auto_translate' => empty($input['auto_translate']) ? 0 : 1,
         );
@@ -163,15 +169,16 @@ class Next_I18n_Settings {
                 <?php settings_fields(self::PAGE); ?>
 
                 <h2><?php esc_html_e('Lingue', 'next-i18n'); ?></h2>
-                <p>
-                    <?php
-                    printf(
-                        /* translators: %s: source language code */
-                        esc_html__('Lingua sorgente: %s. I contenuti WordPress/WooCommerce si scrivono in italiano; qui sotto le lingue in cui tradurli.', 'next-i18n'),
-                        '<code>' . esc_html(Next_I18n::SOURCE_LOCALE) . '</code>'
-                    );
-                    ?>
-                </p>
+                <table class="form-table" role="presentation">
+                    <tr>
+                        <th scope="row"><label for="next-i18n-source"><?php esc_html_e('Lingua sorgente', 'next-i18n'); ?></label></th>
+                        <td>
+                            <input type="text" id="next-i18n-source" class="small-text" name="<?php echo esc_attr($name); ?>[source_locale]" value="<?php echo esc_attr(Next_I18n::source_locale()); ?>" maxlength="5">
+                            <p class="description"><?php esc_html_e('La lingua in cui si scrivono i contenuti WordPress/WooCommerce (es. it, es, en). Deve coincidere con defaultLocale di i18n/routing.ts nella vetrina. Da decidere all\'inizio: cambiarla dopo rende "da aggiornare" le traduzioni esistenti.', 'next-i18n'); ?></p>
+                        </td>
+                    </tr>
+                </table>
+                <p><?php esc_html_e('Qui sotto le lingue in cui tradurre i contenuti.', 'next-i18n'); ?></p>
                 <?php self::render_languages($options['languages']); ?>
                 <p class="description">
                     <?php esc_html_e('Il codice deve coincidere con una lingua di i18n/routing.ts nella vetrina Next.js. Disattivare o rimuovere una lingua non cancella le traduzioni già salvate.', 'next-i18n'); ?>

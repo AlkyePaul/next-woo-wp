@@ -121,7 +121,7 @@ class Next_I18n_DeepL {
     }
 
     /**
-     * Translate a keyed list of Italian strings (HTML allowed).
+     * Translate a keyed list of source-language strings (HTML allowed).
      * Empty strings are skipped and returned empty, so they cost no quota.
      *
      * @return array|WP_Error same keys as $texts
@@ -143,7 +143,7 @@ class Next_I18n_DeepL {
 
         $response = self::request('POST', '/v2/translate', array(
             'text'         => $payload,
-            'source_lang'  => strtoupper(Next_I18n::SOURCE_LOCALE),
+            'source_lang'  => strtoupper(substr(Next_I18n::source_locale(), 0, 2)),
             'target_lang'  => $target_lang,
             'tag_handling' => 'html',
         ));
