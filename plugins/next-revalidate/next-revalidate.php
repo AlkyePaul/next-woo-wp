@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Next.js Revalidation
  * Description: Revalidates Next.js site when WordPress content changes
- * Version: 2.2.0
+ * Version: 2.3.0
  * Author: 9d8
  * Author URI: https://9d8.dev
  */

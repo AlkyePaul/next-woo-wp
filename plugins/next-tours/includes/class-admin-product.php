@@ -97,11 +97,11 @@ class Next_Tours_Admin_Product {
         $product->update_meta_data(Next_Tours::META_PRICING, $pricing);
         $product->update_meta_data(Next_Tours::META_ACCESS, Next_Tours::sanitize_access(isset($raw['access']) ? $raw['access'] : array()));
 
-        // "From" price for listings, sorting and price filters.
-        $from = Next_Tours_Pricing::from_price($pricing);
-        $product->set_regular_price($from);
-        $product->set_sale_price('');
-        $product->set_price($from);
+        // "From" price for listings, sorting and price filters (+ full price struck through).
+        $prices = Next_Tours_Pricing::product_prices($pricing);
+        $product->set_regular_price($prices['regular']);
+        $product->set_sale_price($prices['sale']);
+        $product->set_price($prices['price']);
 
         $product->set_virtual(true);
         $product->set_downloadable(false);
@@ -378,6 +378,10 @@ class Next_Tours_Admin_Product {
             __('Prezzi in %s, inseriti come gli altri prezzi del negozio (IVA inclusa o esclusa secondo le impostazioni di WooCommerce).', 'next-tours'),
             get_woocommerce_currency_symbol()
         )) . '</p>';
+        self::text($n . '[compare_price]', __('Prezzo pieno (barrato)', 'next-tours'), isset($pricing['compare_price']) ? $pricing['compare_price'] : '', array(
+            'class'       => 'short wc_input_price',
+            'description' => __('Facoltativo: se è più alto del prezzo "da", compare barrato accanto ad esso come sconto. Non viene mai addebitato: il prezzo pagato resta quello del modello sotto.', 'next-tours'),
+        ));
         echo '</div>';
 
         // per_person

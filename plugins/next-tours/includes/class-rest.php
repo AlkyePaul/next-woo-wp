@@ -142,6 +142,7 @@ class Next_Tours_Rest {
             'pricing'             => array(
                 'model'        => $pricing['model'],
                 'from_price'   => Next_Tours_Pricing::from_price($pricing),
+                'compare_price' => Next_Tours_Pricing::product_prices($pricing)['sale'] !== '' ? $pricing['compare_price'] : '',
                 'currency'     => get_woocommerce_currency(),
                 'price'        => $pricing['price'],
                 'person_types' => $person_types,

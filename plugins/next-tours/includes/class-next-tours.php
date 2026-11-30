@@ -180,6 +180,7 @@ class Next_Tours {
             'group'        => array('price' => '', 'included' => 1, 'extra_price' => '', 'max_people' => 0),
             'unit'         => array('label' => '', 'price' => '', 'capacity' => 0, 'max_units' => 0),
             'extras'       => array(),
+            'compare_price' => '',
         );
     }
 
@@ -485,6 +486,8 @@ class Next_Tours {
                 'max_units' => self::int($unit, 'max_units'),
             ),
             'extras'       => $extras,
+            // Full price shown struck through next to the "from" price; never charged.
+            'compare_price' => self::money($raw, 'compare_price'),
         );
     }
 

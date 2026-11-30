@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Next Headless Admin
  * Description: Semplifica la sidebar di WordPress per usare WooCommerce come backend/headless CMS.
- * Version: 2.2.0
+ * Version: 2.3.0
  * Author: AlkyePaul
  * License: MIT
  * Text Domain: next-headless-admin

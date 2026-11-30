@@ -2,6 +2,11 @@
 
 One version for the whole suite. See README → "Versions and releases".
 
+## [2.3.0] - 2026-11-30
+
+### Added
+- **next-tours:** optional **"Prezzo pieno (barrato)"** in the pricing tab (`pricing.compare_price`). When it is above the "from" price, the product's regular price becomes the full price and its sale price the "from" price, so listings show the discount. It is never charged: bookings are still priced by the pricing model. Exposed as `tour.pricing.compare_price` (empty when there is no discount).
+
 ## [2.2.0] - 2026-11-30
 
 ### Added

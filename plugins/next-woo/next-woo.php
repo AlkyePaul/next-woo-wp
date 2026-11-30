@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Next Woo
  * Description: Core of the Next Woo suite: updates the suite plugins and theme from GitHub Releases and reports the installed versions to the Next.js storefront.
- * Version: 2.2.0
+ * Version: 2.3.0
  * Requires at least: 6.0
  * Requires PHP: 7.4
  * Author: AlkyePaul
@@ -14,7 +14,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('NEXT_WOO_VERSION', '2.2.0');
+define('NEXT_WOO_VERSION', '2.3.0');
 define('NEXT_WOO_FILE', __FILE__);
 
 /*

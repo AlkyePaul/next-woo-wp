@@ -385,6 +385,20 @@ class Next_Tours_Pricing {
         return $candidates ? wc_format_decimal(min(array_map('floatval', $candidates))) : '';
     }
 
+    /**
+     * WooCommerce prices for a tour: `price` is the "from" price; with a full
+     * price above it, regular = full price and sale = "from" price, so listings
+     * show the discount. Bookings are always priced by quote().
+     */
+    public static function product_prices(array $pricing) {
+        $from = self::from_price($pricing);
+        $compare = isset($pricing['compare_price']) ? (string) $pricing['compare_price'] : '';
+        if ($from !== '' && $compare !== '' && (float) $compare > (float) $from) {
+            return array('regular' => wc_format_decimal($compare), 'sale' => $from, 'price' => $from);
+        }
+        return array('regular' => $from, 'sale' => '', 'price' => $from);
+    }
+
     /** Readable one-line summary, e.g. "12/12/2026 09:00 · 2 Adulto, 1 Bambino". */
     public static function summary(array $booking) {
         $parts = array();
