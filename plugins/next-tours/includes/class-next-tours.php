@@ -9,6 +9,7 @@
  *   _next_tour_booking  how it is booked: fixed departures and/or open dates,
  *                       instant or on-request confirmation, cutoff, capacity
  *   _next_tour_pricing  pricing model + extras
+ *   _next_tour_access   digital tours only: game key, play link, send time
  *
  * Everything that reads them goes through get_info()/get_booking()/get_pricing(),
  * which merge defaults, so older products keep working when fields are added.
@@ -23,6 +24,7 @@ class Next_Tours {
     const META_INFO = '_next_tour';
     const META_BOOKING = '_next_tour_booking';
     const META_PRICING = '_next_tour_pricing';
+    const META_ACCESS = '_next_tour_access';
 
     // -----------------------------------------------------------------------
     // Option lists
@@ -33,6 +35,7 @@ class Next_Tours {
             'experience' => __('Esperienza', 'next-tours'),
             'day_tour'   => __('Tour giornaliero', 'next-tours'),
             'multi_day'  => __('Pacchetto multi-giorno', 'next-tours'),
+            'digital'    => __('Tour digitale (codice di accesso)', 'next-tours'),
         );
     }
 
@@ -130,7 +133,27 @@ class Next_Tours {
             'what_to_bring'       => array(),
             'important_info'      => '',
             'cancellation_policy' => '',
+            'email_note'          => '',
         );
+    }
+
+    /**
+     * Digital tours: the customer gets an access code, valid only on the booked
+     * day and only for this product, by e-mail on that day at `send_time`.
+     *   game      key the play app sends when checking a code (e.g. "bologna")
+     *   play_url  link in the e-mail; {lang} and {code} are replaced
+     */
+    public static function default_access() {
+        return array(
+            'game'      => '',
+            'play_url'  => '',
+            'send_time' => '08:00',
+        );
+    }
+
+    public static function is_digital($product_id) {
+        $info = self::get_info($product_id);
+        return $info['kind'] === 'digital';
     }
 
     public static function default_booking() {
@@ -181,6 +204,10 @@ class Next_Tours {
 
     public static function get_pricing($product_id) {
         return self::merge(self::default_pricing(), get_post_meta($product_id, self::META_PRICING, true));
+    }
+
+    public static function get_access($product_id) {
+        return self::merge(self::default_access(), get_post_meta($product_id, self::META_ACCESS, true));
     }
 
     /** Defaults overlaid with stored values (one level deep for nested groups). */
@@ -274,6 +301,21 @@ class Next_Tours {
             'what_to_bring'       => self::lines(isset($raw['what_to_bring']) ? $raw['what_to_bring'] : ''),
             'important_info'      => self::textarea($raw, 'important_info'),
             'cancellation_policy' => self::textarea($raw, 'cancellation_policy'),
+            'email_note'          => self::textarea($raw, 'email_note'),
+        );
+    }
+
+    public static function sanitize_access($raw) {
+        $raw = is_array($raw) ? $raw : array();
+        $d = self::default_access();
+        $time = self::time(isset($raw['send_time']) ? $raw['send_time'] : '');
+        $url = isset($raw['play_url']) ? trim(wp_unslash((string) $raw['play_url'])) : '';
+        // Keep the {lang}/{code} placeholders through esc_url_raw (it encodes the braces).
+        $url = str_replace(array('%7Blang%7D', '%7Bcode%7D'), array('{lang}', '{code}'), esc_url_raw($url));
+        return array(
+            'game'      => sanitize_key(isset($raw['game']) ? wp_unslash($raw['game']) : ''),
+            'play_url'  => $url,
+            'send_time' => $time !== '' ? $time : $d['send_time'],
         );
     }
 

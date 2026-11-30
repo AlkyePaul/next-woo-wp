@@ -112,6 +112,18 @@ class Next_Tours_Settings {
                 'default'     => '',
             ),
             array('type' => 'sectionend', 'id' => 'next_tours_options'),
+            array(
+                'title' => __('Tour digitali', 'next-tours'),
+                'type'  => 'title',
+                'desc'  => sprintf(
+                    /* translators: 1: endpoint, 2: key */
+                    __('L’app di gioco verifica i codici con POST %1$s e l’intestazione X-Next-Access-Key: %2$s (tienila segreta, va solo nelle variabili d’ambiente dell’app).', 'next-tours'),
+                    '<code>' . esc_html(rest_url(Next_Tours_Rest::NS . '/access/verify')) . '</code>',
+                    '<code>' . esc_html(Next_Tours_Access::api_key()) . '</code>'
+                ),
+                'id'    => 'next_tours_access_options',
+            ),
+            array('type' => 'sectionend', 'id' => 'next_tours_access_options'),
         );
     }
 }

@@ -95,6 +95,7 @@ class Next_Tours_Admin_Product {
         $product->update_meta_data(Next_Tours::META_INFO, $info);
         $product->update_meta_data(Next_Tours::META_BOOKING, $booking);
         $product->update_meta_data(Next_Tours::META_PRICING, $pricing);
+        $product->update_meta_data(Next_Tours::META_ACCESS, Next_Tours::sanitize_access(isset($raw['access']) ? $raw['access'] : array()));
 
         // "From" price for listings, sorting and price filters.
         $from = Next_Tours_Pricing::from_price($pricing);
@@ -167,6 +168,21 @@ class Next_Tours_Admin_Product {
         self::textarea($n . '[what_to_bring]', __('Cosa portare', 'next-tours'), implode("\n", $info['what_to_bring']), array('rows' => 3, 'description' => $one_per_line));
         self::textarea($n . '[important_info]', __('Informazioni importanti', 'next-tours'), $info['important_info'], array('rows' => 3));
         self::textarea($n . '[cancellation_policy]', __('Politica di cancellazione', 'next-tours'), $info['cancellation_policy'], array('rows' => 3));
+        self::textarea($n . '[email_note]', __('Testo nell’email di conferma', 'next-tours'), $info['email_note'], array(
+            'rows'        => 3,
+            'description' => __('Facoltativo: compare sotto questo tour nelle email al cliente (es. "Portate un documento"). Si traduce con gli altri campi.', 'next-tours'),
+        ));
+        echo '</div>';
+
+        // Digital tours: access code e-mailed on the booked day
+        $access = Next_Tours::get_access($id);
+        $a = 'next_tour[access]';
+        echo '<div class="options_group next-tours-section next-tours-digital">';
+        echo '<h4>' . esc_html__('Accesso (tour digitale)', 'next-tours') . '</h4>';
+        echo '<p class="next-tours-help">' . esc_html__('A pagamento ricevuto viene creato un codice valido solo per questo tour e solo nel giorno prenotato. Il codice arriva al cliente via email quel giorno, all’ora indicata (subito, se prenota per oggi dopo quell’ora).', 'next-tours') . '</p>';
+        self::text($a . '[game]', __('Chiave del gioco', 'next-tours'), $access['game'], array('placeholder' => 'bologna', 'description' => __('La chiave che l’app di gioco invia per verificare il codice.', 'next-tours')));
+        self::text($a . '[play_url]', __('Link per giocare', 'next-tours'), $access['play_url'], array('placeholder' => 'https://play.example.com/{lang}/bologna?code={code}', 'description' => __('{lang} e {code} vengono sostituiti con la lingua del cliente e il codice.', 'next-tours')));
+        self::text($a . '[send_time]', __('Ora di invio del codice', 'next-tours'), $access['send_time'], array('placeholder' => '08:00', 'description' => __('Nel giorno prenotato, fuso orario del sito.', 'next-tours')));
         echo '</div>';
 
         // Itinerary

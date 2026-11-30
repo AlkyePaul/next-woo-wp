@@ -19,7 +19,7 @@ class Next_Tours_Translations {
     const NONCE = 'next_tours_translate';
 
     /** Free-text fields that may contain line breaks (stored as plain text). */
-    private static $plain_multiline = array('important_info', 'cancellation_policy', 'meeting_point.notes');
+    private static $plain_multiline = array('important_info', 'cancellation_policy', 'meeting_point.notes', 'email_note');
 
     public static function init() {
         add_action('wp_ajax_next_tours_translate', array(__CLASS__, 'ajax'));
@@ -55,6 +55,7 @@ class Next_Tours_Translations {
         $texts['important_info'] = $info['important_info'];
         $texts['cancellation_policy'] = $info['cancellation_policy'];
         $texts['meeting_point.notes'] = $info['meeting_point']['notes'];
+        $texts['email_note'] = $info['email_note'];
 
         foreach ($pricing['person_types'] as $type) {
             $texts['person_types.' . $type['key']] = $type['label'];
@@ -124,6 +125,18 @@ class Next_Tours_Translations {
         );
         update_post_meta($id, self::META, $all);
         return true;
+    }
+
+    /**
+     * One translated tour text for a locale (e-mails), falling back to the source.
+     * $key is a source_texts() path, e.g. "meeting_point.notes", "what_to_bring.0".
+     */
+    public static function text($id, $locale, $key, $fallback) {
+        $stored = self::get($id);
+        if (isset($stored[$locale]['texts'][$key]) && $stored[$locale]['texts'][$key] !== '') {
+            return $stored[$locale]['texts'][$key];
+        }
+        return $fallback;
     }
 
     private static function is_html($key) {

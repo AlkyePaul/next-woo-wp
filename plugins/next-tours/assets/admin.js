@@ -60,6 +60,7 @@
   function syncKind() {
     var multiDay = $('[data-next-tours-kind]').val() === 'multi_day';
     $('.next-tours-multi-day').toggle(multiDay);
+    $('.next-tours-digital').toggle($('[data-next-tours-kind]').val() === 'digital');
   }
 
   $(document).on('change', '[data-next-tours-model]', syncPricingModel);

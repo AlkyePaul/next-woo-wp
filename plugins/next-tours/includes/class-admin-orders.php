@@ -89,6 +89,8 @@ class Next_Tours_Admin_Orders {
             echo '</table>';
         }
 
+        Next_Tours_Access::render_order_codes($order);
+
         if ($order->has_status(Next_Tours_Orders::STATUS)) {
             $issues = self::capacity_issues($order);
             echo '<hr /><p>' . esc_html__('Il cliente ha inviato una richiesta. Controlla disponibilità e prezzo (puoi modificarlo nelle righe dell’ordine e ricalcolare), poi conferma o rifiuta.', 'next-tours') . '</p>';
@@ -203,6 +205,10 @@ class Next_Tours_Admin_Orders {
             'declined'    => array('success', __('Richiesta rifiutata e ordine annullato. Il cliente è stato avvisato.', 'next-tours')),
             'capacity'    => array('warning', __('Non ci sono più posti sufficienti o la data non è più prenotabile. Usa "Conferma comunque" se vuoi procedere.', 'next-tours')),
             'not_request' => array('error', __('Questo ordine non è una richiesta di prenotazione in attesa.', 'next-tours')),
+            'access_sent'     => array('success', __('Codice di accesso inviato al cliente.', 'next-tours')),
+            'access_not_sent' => array('error', __('Codice non inviato: l’ordine deve essere pagato e il codice attivo.', 'next-tours')),
+            'access_revoked'  => array('success', __('Codice di accesso revocato: non funziona più nel gioco.', 'next-tours')),
+            'access_restored' => array('success', __('Codice di accesso riattivato.', 'next-tours')),
         );
         $key = sanitize_key(wp_unslash($_GET['next_tours_notice']));
         if (isset($notices[$key])) {
@@ -266,8 +272,8 @@ class Next_Tours_Admin_Orders {
         if ($parent !== 'woocommerce') {
             add_submenu_page(
                 $parent,
-                __('Email prenotazioni', 'next-tours'),
-                __('Email prenotazioni', 'next-tours'),
+                __('Email (attivazione e destinatari)', 'next-tours'),
+                __('Email: attivazione', 'next-tours'),
                 'manage_woocommerce',
                 'admin.php?page=wc-settings&tab=email'
             );

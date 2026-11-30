@@ -10,7 +10,7 @@ If a project needs something different, make it a setting, a WordPress filter or
 | Folder | What it does |
 |---|---|
 | `plugins/next-woo` | Core. Updates the whole suite from GitHub Releases. `GET /wp-json/next-woo/v1/info` returns the installed versions. |
-| `plugins/next-tours` | Product type `tour`: departures/open dates, pricing models, bookings, on-request orders, e-mails, destinations. |
+| `plugins/next-tours` | Product type `tour`: departures/open dates, pricing models, bookings, on-request orders, multilingual e-mails, digital tours with access codes, destinations. |
 | `plugins/next-i18n` | Translations (DeepL) of posts, products and tour texts for the storefront locales. |
 | `plugins/next-faq` | FAQ post type with the `home` / `product` lists. |
 | `plugins/next-revalidate` | Webhook to the storefront's `/api/revalidate` on content changes. |
